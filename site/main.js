@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ---------- palette (from the project swatch) ---------- */
 const C = {
@@ -29,28 +30,35 @@ try {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 10, 8000);
 
 /* light from one source, cool fill from behind */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xb9bec7, 0.85);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb9bec7, 0.5);
 scene.add(hemi);
 
-const key = new THREE.DirectionalLight(0xffffff, 2.2);
-key.position.set(-600, 900, 700);
+const key = new THREE.DirectionalLight(0xffffff, 1.9);
+key.position.set(-700, 800, 650);
 scene.add(key);
 
-const rim = new THREE.DirectionalLight(C.blue, 0.7);
-rim.position.set(700, -200, -800);
+const fill = new THREE.DirectionalLight(0xdfe6ee, 0.55);
+fill.position.set(600, 150, 500);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(C.blue, 0.8);
+rim.position.set(500, -250, -900);
 scene.add(rim);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 /* ---------- material by part family ---------- */
 function matFor(name) {
-  const flat = { flatShading: true, metalness: 0.08, roughness: 0.62, transparent: true };
+  const flat = { flatShading: true, metalness: 0.08, roughness: 0.62, transparent: true, envMapIntensity: 0.45 };
   if (/Prop/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x1b1f2c, ...flat });
   if (/(TE|Aileron)/.test(name)) return new THREE.MeshStandardMaterial({ color: C.sky, ...flat });
   if (/Wing/.test(name)) return new THREE.MeshStandardMaterial({ color: C.blue, ...flat });
@@ -127,6 +135,26 @@ const TOUR_SPAN = P.tourEnd - P.tourStart;
 
 const parts = []; // { name, node, home, dir, dist, win, spin, mat, fade }
 
+/* soft contact shadow on the sheet, under the assembled aircraft */
+function shadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 12, 128, 128, 126);
+  grad.addColorStop(0, 'rgba(18, 18, 18, 0.42)');
+  grad.addColorStop(0.55, 'rgba(18, 18, 18, 0.14)');
+  grad.addColorStop(1, 'rgba(18, 18, 18, 0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const groundShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(820, 1020),
+  new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })
+);
+groundShadow.position.set(196, 0, -45);
+scene.add(groundShadow);
+
 boot('engine loaded · fetching model…');
 new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
   const model = gltf.scene;
@@ -140,15 +168,22 @@ new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
     o.material = material;
     if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const [d, dist] = DIRS[nm] || [[0, 0, 1], 60];
+    /* geometry ships in model coordinates with identity node transforms:
+       recentre every part on its own centroid so explode offsets, tour
+       camera targets and prop spin all work about the part itself */
+    o.geometry.computeBoundingBox();
     const home = new THREE.Vector3();
-    o.getWorldPosition(home);
-    const spin = /Prop/.test(nm)
-      ? (/Rear_Pusher/.test(nm)
-          ? { axis: new THREE.Vector3(1, 0, 0), rate: 1.5 }
-          : { axis: new THREE.Vector3(0, 0, 1), rate: 1.5 })
-      : null;
+    o.geometry.boundingBox.getCenter(home);
+    o.geometry.translate(-home.x, -home.y, -home.z);
+    let spin = null;
+    if (/Prop/.test(nm)) {
+      spin = {
+        axis: /Rear_Pusher/.test(nm) ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1),
+      };
+    }
     /* detach into world space so explode offsets are simple translations */
     scene.attach(o);
+    o.position.copy(home);
     parts.push({
       name: nm,
       node: o,
@@ -361,7 +396,9 @@ function frame(now) {
       const t = sstep(a, b, explode);
       p.node.position.copy(p.home).addScaledVector(p.dir, p.dist * t);
       if (p.spin && !reducedMotion) {
-        p.node.rotateOnAxis(p.spin.axis, p.spin.rate * dt);
+        let rate = 0.7 + 3.8 * sstep(P.tourStart, P.tourStart + 0.1, progress);
+        if (focusIdx === TOUR.length - 1) rate = 8;
+        p.node.rotateOnAxis(p.spin.axis, rate * dt);
       }
       /* isolation fade */
       const inTour = focusIdx !== -1;
@@ -371,6 +408,7 @@ function frame(now) {
       p.mat.opacity = p.fade;
       p.mat.depthWrite = p.fade > 0.5;
     }
+    groundShadow.material.opacity = 0.55 * (1 - sstep(0, 0.4, explode));
     placeCallouts(explode);
   }
 

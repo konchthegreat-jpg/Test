@@ -157,7 +157,29 @@ body {
 .panel[data-align="center"] .copy { margin: 0 auto; text-align: center; }
 .panel[data-align="center"] .eyebrow { justify-content: center; }
 
-.copy { max-width: 480px; }
+/* liquid glass panel — the only frosted layer on the sheet */
+.copy {
+  max-width: 500px;
+  padding: 30px 34px 32px;
+  border-radius: 24px;
+  background: rgba(240, 241, 242, 0.52);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 1px 2px rgba(18, 18, 18, 0.05),
+    0 12px 32px rgba(18, 18, 18, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .copy {
+    background: rgba(240, 241, 242, 0.98);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 1px 2px rgba(18, 18, 18, 0.06);
+  }
+}
 
 /* view label, like an annotation on the sheet */
 .eyebrow {
