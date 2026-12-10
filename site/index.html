@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>STEADY — search and rescue payload UAV</title>
+<meta name="description" content="STEADY is a search-and-rescue payload-delivering UAV research project with morphing wings and thrust-vectoring motor pods. Scroll to take it apart." />
+<meta name="theme-color" content="#121212" />
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div class="progress" aria-hidden="true">
+  <span class="progress-bar" id="progressBar"></span>
+</div>
+
+<header class="hud">
+  <span class="hud-mark">STEADY</span>
+  <span class="hud-meta">V10 · research airframe</span>
+</header>
+
+<main id="story">
+
+  <section class="panel" data-panel="hero">
+    <div class="copy copy-center">
+      <p class="eyebrow reveal">Search and rescue · payload delivery</p>
+      <h1 class="display reveal">Steady under pressure.</h1>
+      <p class="lede reveal">A UAV research project by AK. Morphing wings, thrust-vectoring motors, and a payload bay — built around one question.</p>
+      <p class="scroll-cue reveal">Scroll to take it apart<span class="cue-line" aria-hidden="true"></span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="question" data-align="left">
+    <div class="copy">
+      <p class="eyebrow reveal">The question</p>
+      <h2 class="headline reveal">How do morphing wings and vectoring motors hold up on long rescue runs?</h2>
+      <p class="body reveal">STEADY replaces hinged flaps with control surfaces that flow along the whole trailing edge, and fixed mounts with pods that tilt the thrust itself. The airframe carries the payload low and central, where a rescue load belongs.</p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="wings" data-align="right">
+    <div class="copy">
+      <p class="eyebrow reveal">01 · Morphing wings</p>
+      <h2 class="headline reveal">One surface, the whole span.</h2>
+      <p class="body reveal">Each wing is a root, an inner panel, and an outer panel riding a 4&nbsp;mm carbon spar. The trailing edge splits into three moving strips — inner, middle, outer — so the wing steers by changing its curve instead of snapping a flap down.</p>
+      <p class="note reveal">3 pressure taps per wing · 0° dihedral · GPS moulded into the panel</p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="thrust" data-align="left">
+    <div class="copy">
+      <p class="eyebrow reveal">02 · Thrust vectoring</p>
+      <h2 class="headline reveal">Four pods and a pusher.</h2>
+      <p class="body reveal">The lift motors sit in four arm pods that tilt with the control law, so pitch and roll come from thrust direction as much as from the wings. A fifth motor pushes from the tail for cruise. Hover to forward flight without a control-surface fight.</p>
+      <p class="note reveal">4 × lift pods · 1 × tail pusher · 33 mm prop-to-wing clearance</p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="payload" data-align="right">
+    <div class="copy">
+      <p class="eyebrow reveal">03 · Payload bay</p>
+      <h2 class="headline reveal">The load rides low.</h2>
+      <p class="body reveal">A ventral bay between the electronics tray and the belly door keeps the centre of gravity honest as the payload changes. The hatch above carries avionics access; the turn-button door below drops the load.</p>
+      <p class="note reveal">Ventral drop door · turn-button latch · electronics tray on rails</p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="print" data-align="left">
+    <div class="copy">
+      <p class="eyebrow reveal">04 · Printable by design</p>
+      <h2 class="headline reveal">Every part support-free.</h2>
+      <p class="body reveal">The airframe splits into 34 pieces, each verified to print flat on an Ultimaker&nbsp;3 or S5 with zero support material. Teardrop bosses over every bore, tapers behind every joint, diamond channels in the arms for wiring.</p>
+      <p class="note reveal">0 support faces · 0 overlaps · worst left/right deviation 0.11%</p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="specs" data-align="center">
+    <div class="copy copy-center">
+      <p class="eyebrow reveal">V10 at a glance</p>
+      <h2 class="headline reveal">Built in sections. Refined in the open.</h2>
+      <dl class="specs reveal">
+        <div><dt>Length</dt><dd>424 mm</dd></div>
+        <div><dt>Span</dt><dd>609 mm</dd></div>
+        <div><dt>Height</dt><dd>111 mm</dd></div>
+        <div><dt>Printed parts</dt><dd>34</dd></div>
+        <div><dt>Support faces</dt><dd>0</dd></div>
+        <div><dt>Print time</dt><dd>≈ 49 h</dd></div>
+        <div><dt>Material</dt><dd>443 g PLA</dd></div>
+        <div><dt>Printers</dt><dd>Ultimaker 3 · S5</dd></div>
+      </dl>
+      <p class="status reveal">Research concept. The V10 pack is display-grade; flight hardware is a separate pass.</p>
+      <p class="cta reveal"><a href="#story" data-scroll-top>Back to the top</a></p>
+    </div>
+  </section>
+
+</main>
+
+<div class="callouts" id="callouts" aria-hidden="true"></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
