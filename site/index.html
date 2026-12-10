@@ -26,13 +26,21 @@
   el.setAttribute('aria-hidden', 'true');
   el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99;font:11px/1.4 ui-monospace,monospace;color:#70a6c1;background:rgba(18,18,18,.72);padding:6px 10px;border-radius:4px;max-width:82vw;white-space:pre-wrap;';
   document.body.appendChild(el);
-  window.__steady = function (msg) { el.textContent = 'STEADY \u00b7 ' + msg; };
+  window.__steady = function (msg) {
+    if (el.dataset.err && String(msg).indexOf('ERROR') !== 0) return;
+    if (String(msg).indexOf('ERROR') === 0) el.dataset.err = '1';
+    el.textContent = 'STEADY \u00b7 ' + msg;
+  };
   window.__steady('starting\u2026');
   window.addEventListener('error', function (e) {
     var m = (e && e.message) ? e.message : 'unknown error';
     if (e && e.target && e.target.tagName === 'SCRIPT') m = 'script failed: ' + (e.target.src || '');
     window.__steady('ERROR \u00b7 ' + m);
   }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    window.__steady('ERROR \u00b7 ' + ((r && (r.message || r.type)) || r || 'async failure'));
+  });
 })();
 </script>
 
@@ -221,6 +229,6 @@
 
 <div class="callouts" id="callouts" aria-hidden="true"></div>
 
-<script type="module" src="./main.js?v=3"></script>
+<script type="module" src="./main.js?v=4"></script>
 </body>
 </html>

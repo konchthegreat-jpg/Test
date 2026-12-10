@@ -13,6 +13,11 @@ const C = {
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const boot = (m) => { if (window.__steady) window.__steady(m); };
 
+/* module state, declared before any async callback can run */
+let ready = false;
+let target = 0;
+let progress = 0;
+
 /* ---------- renderer / scene ---------- */
 const canvas = document.getElementById('stage');
 let renderer;
@@ -229,10 +234,9 @@ const progressBar = document.getElementById('progressBar');
 const hudMeta = document.querySelector('.hud-meta');
 const HUD_DEFAULT = hudMeta.textContent;
 let hudText = HUD_DEFAULT;
-let target = 0;
-let progress = 0;
 
 function readScroll() {
+  if (!story) return;
   const max = story.scrollHeight - window.innerHeight;
   target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
 }
@@ -295,13 +299,13 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-document.querySelector('[data-scroll-top]').addEventListener('click', (e) => {
+const cta = document.querySelector('[data-scroll-top]');
+if (cta) cta.addEventListener('click', (e) => {
   e.preventDefault();
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 });
 
 /* ---------- main loop ---------- */
-let ready = false;
 let last = performance.now();
 const sstep = (a, b, x) => {
   const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
@@ -313,7 +317,7 @@ function frame(now) {
   last = now;
 
   progress = reducedMotion ? target : progress + (target - progress) * Math.min(1, dt * 4.2);
-  progressBar.style.transform = `scaleX(${progress})`;
+  if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
 
   if (ready) {
     cameraAt(progress);
@@ -335,7 +339,7 @@ function frame(now) {
     }
     if (focusIdx !== -1) hudText = `part ${focusIdx + 1} / 7 · ${TOUR[focusIdx].label}`;
     else hudText = HUD_DEFAULT;
-    if (hudMeta.textContent !== hudText) hudMeta.textContent = hudText;
+    if (hudMeta && hudMeta.textContent !== hudText) hudMeta.textContent = hudText;
 
     for (const p of parts) {
       const [a, b] = p.win;
