@@ -11,10 +11,17 @@ const C = {
 };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const boot = (m) => { if (window.__steady) window.__steady(m); };
 
 /* ---------- renderer / scene ---------- */
 const canvas = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+} catch (e) {
+  boot('ERROR · WebGL is unavailable in this browser: ' + e.message);
+  throw e;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -116,6 +123,7 @@ const TOUR_SPAN = P.tourEnd - P.tourStart;
 
 const parts = []; // { name, node, home, dir, dist, win, spin, mat, fade }
 
+boot('engine loaded · fetching model…');
 new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
@@ -152,6 +160,11 @@ new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
   scene.remove(model);
   buildCameraPath();
   ready = true;
+  boot('model loaded · ' + parts.length + '/34 parts · scroll');
+}, (e) => {
+  if (e.total) boot('fetching model · ' + Math.round((e.loaded / e.total) * 100) + '%');
+}, (e) => {
+  boot('ERROR · model failed to load · ' + ((e && (e.message || e.type)) || e));
 });
 
 /* ---------- camera path: three acts, one continuous spline ---------- */
@@ -343,6 +356,11 @@ function frame(now) {
   }
 
   renderer.render(scene, camera);
+  if (ready && !window.__steadyDone) {
+    window.__steadyDone = true;
+    const bs = document.getElementById('boot-status');
+    if (bs) bs.style.display = 'none';
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

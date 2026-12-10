@@ -19,6 +19,23 @@
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 
+<script>
+(function () {
+  var el = document.createElement('div');
+  el.id = 'boot-status';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99;font:11px/1.4 ui-monospace,monospace;color:#70a6c1;background:rgba(18,18,18,.72);padding:6px 10px;border-radius:4px;max-width:82vw;white-space:pre-wrap;';
+  document.body.appendChild(el);
+  window.__steady = function (msg) { el.textContent = 'STEADY \u00b7 ' + msg; };
+  window.__steady('starting\u2026');
+  window.addEventListener('error', function (e) {
+    var m = (e && e.message) ? e.message : 'unknown error';
+    if (e && e.target && e.target.tagName === 'SCRIPT') m = 'script failed: ' + (e.target.src || '');
+    window.__steady('ERROR \u00b7 ' + m);
+  }, true);
+})();
+</script>
+
 <div class="progress" aria-hidden="true">
   <span class="progress-bar" id="progressBar"></span>
 </div>
@@ -204,6 +221,6 @@
 
 <div class="callouts" id="callouts" aria-hidden="true"></div>
 
-<script type="module" src="./main.js"></script>
+<script type="module" src="./main.js?v=3"></script>
 </body>
 </html>
