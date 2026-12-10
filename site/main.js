@@ -36,12 +36,17 @@ renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 10, 8000);
+camera.up.set(0, 0, 1);
+function applyViewBias() {
+  camera.setViewOffset(camera.aspect * 1000, 1000, -160, 0, camera.aspect * 1000, 1000);
+}
+applyViewBias();
 
 /* light from one source, cool fill from behind */
-const hemi = new THREE.HemisphereLight(0xffffff, 0xb9bec7, 0.5);
+const hemi = new THREE.HemisphereLight(C.sky, 0x0a0c10, 0.55);
 scene.add(hemi);
 
-const key = new THREE.DirectionalLight(0xffffff, 1.9);
+const key = new THREE.DirectionalLight(0xffffff, 1.7);
 key.position.set(-700, 800, 650);
 scene.add(key);
 
@@ -49,7 +54,7 @@ const fill = new THREE.DirectionalLight(0xdfe6ee, 0.55);
 fill.position.set(600, 150, 500);
 scene.add(fill);
 
-const rim = new THREE.DirectionalLight(C.blue, 0.8);
+const rim = new THREE.DirectionalLight(C.sky, 0.9);
 rim.position.set(500, -250, -900);
 scene.add(rim);
 
@@ -58,14 +63,14 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 /* ---------- material by part family ---------- */
 function matFor(name) {
-  const flat = { flatShading: true, metalness: 0.08, roughness: 0.62, transparent: true, envMapIntensity: 0.45 };
-  if (/Prop/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x1b1f2c, ...flat });
+  const flat = { flatShading: true, metalness: 0.12, roughness: 0.55, transparent: true, envMapIntensity: 0.4 };
+  if (/Prop/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x24314f, ...flat });
   if (/(TE|Aileron)/.test(name)) return new THREE.MeshStandardMaterial({ color: C.sky, ...flat });
   if (/Wing/.test(name)) return new THREE.MeshStandardMaterial({ color: C.blue, ...flat });
-  if (/Arm/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x3a4b79, ...flat });
+  if (/Arm/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x274069, ...flat });
   if (/(Payload_Door|Turn_Button|Electronics_Tray|Hatch)/.test(name))
-    return new THREE.MeshStandardMaterial({ color: 0x24345c, ...flat });
-  return new THREE.MeshStandardMaterial({ color: C.navy, ...flat });
+    return new THREE.MeshStandardMaterial({ color: 0x3d4a78, ...flat });
+  return new THREE.MeshStandardMaterial({ color: 0xd7dade, ...flat });
 }
 
 /* ---------- explode choreography ---------- */
@@ -81,7 +86,7 @@ const DIRS = {
   Door_Turn_Button:     [[0, 0, -1], 142],
   R1_Rear_Body:         [[0.6, 0, 0.5], 72],
   R2_Tail_VTail:        [[1, 0, 0.35], 122],
-  Rear_Pusher_Prop:     [[1, 0, 0], 112],
+  Rear_Pusher_Prop:     [[1, 0, 0.35], 122],
 };
 const span = (n, d, lift) => [[0, n.includes('Left') ? -1 : 1, lift], d];
 DIRS.Right_Wing_Root = span('Right', 82, 0.1);
@@ -101,12 +106,12 @@ for (const side of ['Right', 'Left']) {
   for (const pos of ['Front', 'Rear']) {
     DIRS[`${pos}_${side}_Arm_Upper`] = [[0, s, -0.32], 92];
     DIRS[`${pos}_${side}_Arm_Lower`] = [[0, s, -0.32], 92];
-    DIRS[`${pos}_${side}_Prop`] = [[0, s, 0.3], 152];
+    DIRS[`${pos}_${side}_Prop`] = [[0, s, -0.32], 92];
   }
 }
 /* stagger windows over explode progress 0..1, evenly spaced cascades */
 const WINDOW = (name) => {
-  if (/(Prop)/.test(name)) return [0.5, 0.88];
+  if (/Prop/.test(name)) return [0.38, 0.76];
   if (/Arm/.test(name)) return [0.38, 0.76];
   if (/(TE|Aileron)/.test(name)) return [0.3, 0.68];
   if (/Wing/.test(name)) return [0.16, 0.56];
@@ -141,9 +146,9 @@ function shadowTexture() {
   c.width = c.height = 256;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(128, 128, 12, 128, 128, 126);
-  grad.addColorStop(0, 'rgba(18, 18, 18, 0.42)');
-  grad.addColorStop(0.55, 'rgba(18, 18, 18, 0.14)');
-  grad.addColorStop(1, 'rgba(18, 18, 18, 0)');
+  grad.addColorStop(0, 'rgba(112, 166, 193, 0.22)');
+  grad.addColorStop(0.55, 'rgba(47, 54, 117, 0.16)');
+  grad.addColorStop(1, 'rgba(47, 54, 117, 0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
   return new THREE.CanvasTexture(c);
@@ -225,8 +230,8 @@ let stops = []; // progress breakpoints per keyframe
 function buildCameraPath() {
   const kf = [];
   const tg = [];
-  /* act 1: hero, assembled */
-  kf.push(orbit(-38, 15, 1150, 10)); tg.push(new THREE.Vector3(196, 10, 0));
+  /* act 1: hero, assembled — nose facing the viewer */
+  kf.push(orbit(162, 12, 1250, 10)); tg.push(new THREE.Vector3(196, 0, 0));
   /* act 1: exploded wide */
   kf.push(orbit(32, 8, 1870, 0)); tg.push(new THREE.Vector3(196, 0, 0));
   /* act 2: reassembled medium */
@@ -425,6 +430,7 @@ requestAnimationFrame(frame);
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  applyViewBias();
   renderer.setSize(window.innerWidth, window.innerHeight);
   readScroll();
 });
