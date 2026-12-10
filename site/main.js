@@ -119,11 +119,14 @@ const parts = []; // { name, node, home, dir, dist, win, spin, mat, fade }
 new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
-  model.traverse((o) => {
-    if (!o.isMesh) return;
+  /* collect first: detaching during traverse skips siblings */
+  const meshes = [];
+  model.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
     const nm = o.name || o.parent.name || '';
     const material = matFor(nm);
     o.material = material;
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const [d, dist] = DIRS[nm] || [[0, 0, 1], 60];
     const home = new THREE.Vector3();
     o.getWorldPosition(home);
@@ -145,7 +148,7 @@ new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
       mat: material,
       fade: 1,
     });
-  });
+  }
   scene.remove(model);
   buildCameraPath();
   ready = true;
