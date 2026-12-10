@@ -328,6 +328,39 @@ body {
 
 .callout.on { opacity: 1; }
 
+/* ---------- component spec sheet ---------- */
+
+.comp-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 20px 0 0;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+.comp-specs > div {
+  background: var(--black);
+  padding: 12px 14px;
+}
+
+.comp-specs dt {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 4px;
+}
+
+.comp-specs dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- small screens ---------- */
 
 @media (max-width: 720px) {

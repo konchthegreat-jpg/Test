@@ -39,7 +39,7 @@ scene.add(rim);
 
 /* ---------- material by part family ---------- */
 function matFor(name) {
-  const flat = { flatShading: true, metalness: 0.12, roughness: 0.58 };
+  const flat = { flatShading: true, metalness: 0.12, roughness: 0.58, transparent: true };
   if (/Prop/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x24314f, ...flat });
   if (/(TE|Aileron)/.test(name)) return new THREE.MeshStandardMaterial({ color: C.sky, ...flat });
   if (/Wing/.test(name)) return new THREE.MeshStandardMaterial({ color: C.blue, ...flat });
@@ -95,7 +95,26 @@ const WINDOW = (name) => {
   return [0.06, 0.46];
 };
 
-const parts = []; // { name, node, home:Vector3, dir:Vector3, dist, win, spin }
+/* ---------- component tour (parts from the V10 print pack) ---------- */
+const TOUR = [
+  { part: 'N1_Nose',              label: 'N1 nose',              dir: [-1, 0.35, 0.4],  dist: 430 },
+  { part: 'W_Wing_Center',        label: 'W wing centre',        dir: [-0.35, 0.25, 1], dist: 560 },
+  { part: 'Right_Outer_Aileron',  label: 'right outer aileron',  dir: [-0.2, 1, 0.55],  dist: 430 },
+  { part: 'Front_Right_Arm_Upper',label: 'front right arm',      dir: [-0.75, 0.8, 0.35], dist: 470 },
+  { part: 'Payload_Door',         label: 'payload door',         dir: [-0.45, 0.25, -1], dist: 400 },
+  { part: 'R2_Tail_VTail',        label: 'R2 tail + V-tail',     dir: [0.9, 0.5, 0.5],  dist: 560 },
+  { part: 'Rear_Pusher_Prop',     label: 'rear pusher prop',     dir: [1, 0.4, 0.25],   dist: 400 },
+];
+/* progress anchors: 14 panels -> max scroll 13 viewports */
+const P = {
+  explodeEnd: 5 / 13,     /* fully exploded by the print section */
+  holdEnd: 7 / 13,        /* exploded hold through the tour transition */
+  tourStart: 7.5 / 13,
+  tourEnd: 13 / 13 - 0.5 / 13,
+};
+const TOUR_SPAN = P.tourEnd - P.tourStart;
+
+const parts = []; // { name, node, home, dir, dist, win, spin, mat, fade }
 
 new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
   const model = gltf.scene;
@@ -103,12 +122,13 @@ new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
   model.traverse((o) => {
     if (!o.isMesh) return;
     const nm = o.name || o.parent.name || '';
-    o.material = matFor(nm);
+    const material = matFor(nm);
+    o.material = material;
     const [d, dist] = DIRS[nm] || [[0, 0, 1], 60];
     const home = new THREE.Vector3();
     o.getWorldPosition(home);
     const spin = /Prop/.test(nm)
-      ? (/Rear_Pusher/.test(o.name)
+      ? (/Rear_Pusher/.test(nm)
           ? { axis: new THREE.Vector3(1, 0, 0), rate: 2.2 }
           : { axis: new THREE.Vector3(0, 0, 1), rate: 2.2 })
       : null;
@@ -120,17 +140,79 @@ new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
       home,
       dir: new THREE.Vector3(...d).normalize(),
       dist,
-      win: WINDOW(o.name),
+      win: WINDOW(nm),
       spin,
+      mat: material,
+      fade: 1,
     });
   });
   scene.remove(model);
+  buildCameraPath();
   ready = true;
 });
+
+/* ---------- camera path: three acts, one continuous spline ---------- */
+const deg = (d) => (d * Math.PI) / 180;
+function orbit(azDeg, elDeg, r, ty) {
+  const az = deg(azDeg);
+  const el = deg(elDeg);
+  return new THREE.Vector3(
+    Math.cos(el) * Math.cos(az) * r,
+    Math.sin(el) * r + ty * 0.4,
+    Math.cos(el) * Math.sin(az) * r
+  );
+}
+
+let posCurve = null;
+let tgtCurve = null;
+let stops = []; // progress breakpoints per keyframe
+
+function buildCameraPath() {
+  const kf = [];
+  const tg = [];
+  /* act 1: hero, assembled */
+  kf.push(orbit(-38, 15, 1150, 10)); tg.push(new THREE.Vector3(196, 10, 0));
+  /* act 1: exploded wide */
+  kf.push(orbit(32, 8, 1870, 0)); tg.push(new THREE.Vector3(196, 0, 0));
+  /* act 2: reassembled medium */
+  kf.push(orbit(14, 10, 1350, 0)); tg.push(new THREE.Vector3(196, 0, 0));
+  /* act 3: one stop per component */
+  for (const t of TOUR) {
+    const part = parts.find((p) => p.name === t.part);
+    const c = part ? part.home : CENTER.clone();
+    const dir = new THREE.Vector3(...t.dir).normalize();
+    kf.push(c.clone().addScaledVector(dir, t.dist));
+    tg.push(c.clone());
+  }
+  /* end: pull back to the spec card */
+  kf.push(orbit(48, 18, 1900, 0)); tg.push(new THREE.Vector3(196, 0, 0));
+
+  stops = [0, P.explodeEnd + 0.06, P.tourStart - 0.04];
+  for (let i = 0; i < TOUR.length; i++) stops.push(P.tourStart + ((i + 0.5) / TOUR.length) * TOUR_SPAN);
+  stops.push(1);
+
+  posCurve = new THREE.CatmullRomCurve3(kf, false, 'centripetal', 0.5);
+  tgtCurve = new THREE.CatmullRomCurve3(tg, false, 'centripetal', 0.5);
+}
+
+function cameraAt(p) {
+  if (!posCurve) return;
+  /* map scroll progress onto the keyframe stops, piecewise linear */
+  let i = 0;
+  while (i < stops.length - 2 && p > stops[i + 1]) i++;
+  const t = (i + (p - stops[i]) / (stops[i + 1] - stops[i])) / (stops.length - 1);
+  posCurve.getPoint(THREE.MathUtils.clamp(t, 0, 1), camera.position);
+  tgtCurve.getPoint(THREE.MathUtils.clamp(t, 0, 1), lookTarget);
+  camera.lookAt(lookTarget);
+}
+const lookTarget = new THREE.Vector3();
 
 /* ---------- scroll progress ---------- */
 const story = document.getElementById('story');
 const progressBar = document.getElementById('progressBar');
+const hudMeta = document.querySelector('.hud-meta');
+const HUD_DEFAULT = hudMeta.textContent;
+let hudText = HUD_DEFAULT;
 let target = 0;
 let progress = 0;
 
@@ -141,20 +223,7 @@ function readScroll() {
 window.addEventListener('scroll', readScroll, { passive: true });
 readScroll();
 
-/* ---------- camera: one continuous move, angle never reverses ---------- */
-const deg = (d) => (d * Math.PI) / 180;
-function cameraAt(p) {
-  const az = deg(-38 + 70 * p);      /* high-left swinging to high-right, one way */
-  const el = deg(15 - 7 * p);
-  const r = 1150 + 720 * p;          /* pull back as the drone opens up */
-  const cx = Math.cos(el) * Math.cos(az) * r;
-  const cy = Math.sin(el) * r + 40;
-  const cz = Math.cos(el) * Math.sin(az) * r;
-  camera.position.set(cx, cy, cz);
-  camera.lookAt(196, 10 - 10 * p, 0);
-}
-
-/* ---------- callouts ---------- */
+/* ---------- callouts (exploded act only) ---------- */
 const CALLOUTS = [
   { part: 'Right_Wing_Outer', label: 'Morphing outer panel', side: 'right' },
   { part: 'Front_Right_Arm_Upper', label: 'Vectoring pod', side: 'left' },
@@ -173,7 +242,7 @@ for (const c of CALLOUTS) {
 }
 const v = new THREE.Vector3();
 function placeCallouts(explode) {
-  const show = explode > 0.72 && window.innerWidth > 720;
+  const show = explode > 0.72 && progress < P.tourStart - 0.02 && window.innerWidth > 720;
   for (const [name, el] of calloutEls) {
     const part = parts.find((p) => p.name === name);
     if (!part) continue;
@@ -218,7 +287,10 @@ document.querySelector('[data-scroll-top]').addEventListener('click', (e) => {
 /* ---------- main loop ---------- */
 let ready = false;
 let last = performance.now();
-const ease = (x) => x * x * (3 - 2 * x);
+const sstep = (a, b, x) => {
+  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -228,18 +300,41 @@ function frame(now) {
   progressBar.style.transform = `scaleX(${progress})`;
 
   if (ready) {
-    const idle = reducedMotion ? 0 : Math.sin(now / 4200) * 0.012 * (1 - progress);
-    cameraAt(Math.min(1, progress + idle));
+    cameraAt(progress);
 
-    let explode = 0;
+    /* explode: up through act 1, back together entering the tour */
+    const up = sstep(0.03, P.explodeEnd, progress);
+    const down = sstep(P.holdEnd - 0.06, P.tourStart, progress);
+    const explode = up * (1 - down);
+
+    /* tour focus: isolate one part, ghost the rest */
+    let focusIdx = -1;
+    if (progress >= P.tourStart && progress <= P.tourEnd) {
+      let best = 2;
+      for (let i = 0; i < TOUR.length; i++) {
+        const c = P.tourStart + ((i + 0.5) / TOUR.length) * TOUR_SPAN;
+        const d = Math.abs(progress - c);
+        if (d < best) { best = d; focusIdx = i; }
+      }
+    }
+    if (focusIdx !== -1) hudText = `part ${focusIdx + 1} / 7 · ${TOUR[focusIdx].label}`;
+    else hudText = HUD_DEFAULT;
+    if (hudMeta.textContent !== hudText) hudMeta.textContent = hudText;
+
     for (const p of parts) {
       const [a, b] = p.win;
-      const t = ease(Math.min(1, Math.max(0, (progress - a) / (b - a))));
-      explode = Math.max(explode, t);
+      const t = sstep(a, b, explode);
       p.node.position.copy(p.home).addScaledVector(p.dir, p.dist * t);
       if (p.spin && !reducedMotion) {
         p.node.rotateOnAxis(p.spin.axis, p.spin.rate * dt * (1 - t));
       }
+      /* isolation fade */
+      const inTour = focusIdx !== -1;
+      const idx = TOUR.findIndex((x) => x.part === p.name);
+      const goal = !inTour || idx === focusIdx ? 1 : 0.06;
+      p.fade += (goal - p.fade) * Math.min(1, dt * (reducedMotion ? 1 : 5));
+      p.mat.opacity = p.fade;
+      p.mat.depthWrite = p.fade > 0.5;
     }
     placeCallouts(explode);
   }
