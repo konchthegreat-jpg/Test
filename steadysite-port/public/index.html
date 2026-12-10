@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEADY V10 — general arrangement</title>
+<meta name="description" content="STEADY is a search-and-rescue payload-delivering UAV research project with morphing wings and thrust-vectoring motor pods. Scroll to take the airframe apart.">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STEADY V10 — general arrangement">
+<meta property="og:description" content="STEADY is a search-and-rescue payload-delivering UAV research project with morphing wings and thrust-vectoring motor pods. Scroll to take the airframe apart.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/film.css?v=1"> <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script> <script src="assets/js/film-boot.js"></script>
+</head>
+<body class="film">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="wordmark" href="index.html" aria-current="page" aria-label="STEADY home">
+    <svg class="logo-mark lg-nav" width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="lg-arm"><path d="M32 32 L18 18" class="lg-stroke"/><circle cx="14.5" cy="14.5" r="6.5" class="lg-rotor lg-r1"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 18" class="lg-stroke"/><circle cx="49.5" cy="14.5" r="6.5" class="lg-rotor lg-r2"/></g>
+      <g class="lg-arm"><path d="M32 32 L18 46" class="lg-stroke"/><circle cx="14.5" cy="49.5" r="6.5" class="lg-rotor lg-r3"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 46" class="lg-stroke"/><circle cx="49.5" cy="49.5" r="6.5" class="lg-rotor lg-r4"/></g>
+      <path d="M32 24.5 L39.5 32 L32 39.5 L24.5 32 Z" class="lg-stroke lg-core"/>
+    </svg>
+    STEADY
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="anatomy.html">Anatomy</a>
+    <a href="flight.html">Flight lab</a>
+    <a href="log.html">Engineering log</a>
+    <a href="research.html">Research</a>
+    <a href="proposals.html" class="tab-new">Proposals</a>
+  </nav>
+  <div class="right">
+    
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Primary (mobile)">
+  <a href="index.html" aria-current="page">Home <span>Overview</span></a>
+  <a href="anatomy.html">Anatomy <span>3D concept model</span></a>
+  <a href="flight.html">Flight lab <span>Simulation</span></a>
+  <a href="log.html">Engineering log <span>7 concepts · 9 whiteboards</span></a>
+  <a href="research.html">Research <span>Question &amp; method</span></a>
+  <a href="proposals.html">Proposals <span>Funding · budget · timeline</span></a>
+</nav>
+
+<div id="main"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+
+<div class="frame" aria-hidden="true"></div>
+
+<header class="hud">
+  <span class="hud-mark">STEADY</span>
+  <span class="hud-title" id="hudView">General arrangement</span>
+  <span class="hud-title optional">AK · research airframe</span>
+</header>
+
+<div class="titleblock" aria-hidden="true">
+  <span class="tb-progress" id="tbProgress"></span>
+  <span class="tb-cell tb-title"><b>Title</b><span id="tbTitle">Steady V10 — general arrangement</span></span>
+  <span class="tb-cell optional"><b>Drawing no</b>STY-V10-GA</span>
+  <span class="tb-cell optional"><b>Scale</b>1 : 4</span>
+  <span class="tb-cell optional"><b>Rev</b>C</span>
+  <span class="tb-cell tb-sheet"><b>Sheet</b><span id="tbSheet">01 / 14</span></span>
+</div>
+
+<main id="story">
+
+  <section class="panel" data-panel="hero" data-view="General arrangement" data-title="Steady V10 — general arrangement">
+    <div class="copy">
+      <p class="eyebrow reveal">STY-V10-GA · general arrangement</p>
+      <h1 class="display reveal">Steady under pressure.</h1>
+      <div class="dimline reveal" aria-label="Overall length 424 millimetres">
+        <span class="dim-rule"></span>
+        <span>424 mm</span>
+        <span class="dim-rule"></span>
+      </div>
+      <p class="lede reveal">A search-and-rescue payload UAV by AK. Scroll to take it apart.</p>
+      <p class="scroll-cue reveal">Scroll · the sheets advance<span class="cue-line" aria-hidden="true"></span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="question" data-align="left" data-view="The question" data-title="Design question and intent">
+    <div class="copy">
+      <p class="eyebrow reveal">Note 1 · design intent</p>
+      <h2 class="headline reveal">How do morphing wings and vectoring motors hold up on long rescue runs?</h2>
+      <p class="body reveal">Surfaces that flow along the whole trailing edge. Pods that tilt the thrust itself. Payload low and central.</p>
+      <p class="note reveal"><span>Span 609 mm</span><span>Height 111 mm</span><span>34 parts</span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="wings" data-align="right" data-view="Section B-B · wing" data-title="Morphing wing, trailing edge detail">
+    <div class="copy">
+      <p class="eyebrow reveal">Section B-B · morphing wing</p>
+      <h2 class="headline reveal">One surface, the whole span.</h2>
+      <p class="body reveal">Three trailing-edge strips steer by changing the wing's curve — morphing, not flapping.</p>
+      <p class="note reveal"><span>4 mm spar</span><span>3 TE strips</span><span>0° dihedral</span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="thrust" data-align="left" data-view="Section C-C · propulsion" data-title="Thrust-vectoring pods and pusher">
+    <div class="copy">
+      <p class="eyebrow reveal">Section C-C · thrust vectoring</p>
+      <h2 class="headline reveal">Four pods and a pusher.</h2>
+      <p class="body reveal">Tilting motor pods steer with thrust; a fifth motor pushes from the tail for cruise.</p>
+      <p class="note reveal"><span>4 × pods</span><span>1 × pusher</span><span>33 mm clearance</span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="payload" data-align="right" data-view="Section D-D · bay" data-title="Payload bay and drop door">
+    <div class="copy">
+      <p class="eyebrow reveal">Section D-D · payload bay</p>
+      <h2 class="headline reveal">The load rides low.</h2>
+      <p class="body reveal">Ventral bay keeps the centre of gravity honest; the belly door drops the load.</p>
+      <p class="note reveal"><span>Drop door</span><span>Turn-button latch</span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="print" data-align="left" data-view="Print layout" data-title="Printability, no-support verification">
+    <div class="copy">
+      <p class="eyebrow reveal">Note 2 · manufacture</p>
+      <h2 class="headline reveal">Every part support-free.</h2>
+      <p class="body reveal">34 pieces, each verified to print flat on an Ultimaker 3 or S5 with zero supports.</p>
+      <p class="note reveal"><span>0 supports</span><span>≈ 49 h</span><span>443 g PLA</span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="N1_Nose" data-view="Item 01 · nose" data-title="Item 01 — N1 nose cone">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 01 · N1 nose</p>
+      <h2 class="headline reveal">Where the air starts.</h2>
+      <p class="body reveal">Forward module, mated on a 0.15 mm joint band with a 45° taper behind it.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>60.0 × 53.0 × 44.2 mm</dd></div>
+        <div><dt>Volume</dt><dd>7.15 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="W_Wing_Center" data-view="Item 03 · wing centre" data-title="Item 03 — W wing centre module">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 03 · W wing centre</p>
+      <h2 class="headline reveal">The spar is the wing.</h2>
+      <p class="body reveal">Carries the 4 mm carbon spar bore; GPS dome moulded in. The longest wing print.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>89.7 × 85.4 × 72.5 mm</dd></div>
+        <div><dt>Volume</dt><dd>34.43 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Right_Outer_Aileron" data-view="Item 15 · aileron" data-title="Item 15 — right outer aileron">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 15 · right outer aileron</p>
+      <h2 class="headline reveal">The tip that steers.</h2>
+      <p class="body reveal">Outermost strip of the continuous trailing-edge hinge, 5.1 mm thin.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>24.4 × 64.0 × 5.1 mm</dd></div>
+        <div><dt>Volume</dt><dd>3.08 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Front_Right_Arm_Upper" data-view="Item 22 · arm" data-title="Item 22 — front right arm, upper half">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 22 · front right arm, upper</p>
+      <h2 class="headline reveal">Half an arm, whole pod.</h2>
+      <p class="body reveal">Splits at its mid-plane with the vectoring pod built in; diamond wire channel inside.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>85.1 × 113.8 × 21.0 mm</dd></div>
+        <div><dt>Volume</dt><dd>11.17 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Payload_Door" data-view="Item 07 · door" data-title="Item 07 — payload drop door">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 07 · payload door</p>
+      <h2 class="headline reveal">The reason it flies.</h2>
+      <p class="body reveal">Ventral door, turn-button latch, hinge knuckles sized to print unsupported.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>15.8 × 22.0 × 4.7 mm</dd></div>
+        <div><dt>Volume</dt><dd>0.54 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="R2_Tail_VTail" data-view="Item 05 · tail" data-title="Item 05 — R2 tail and V-tail">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 05 · R2 tail + V-tail</p>
+      <h2 class="headline reveal">One piece to the fin tips.</h2>
+      <p class="body reveal">Tail cone, fairing and V-tail as one print; the pusher mounts off the nacelle tip.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>101.7 × 144.4 × 96.3 mm</dd></div>
+        <div><dt>Volume</dt><dd>34.24 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Rear_Pusher_Prop" data-view="Item 34 · pusher" data-title="Item 34 — rear pusher propeller">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 34 · rear pusher prop</p>
+      <h2 class="headline reveal">Cruise comes from behind.</h2>
+      <p class="body reveal">A printed mock-up in the V10 pack — flight hardware is its own pass.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>90.0 mm disc</dd></div>
+        <div><dt>Volume</dt><dd>1.64 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="specs" data-align="center" data-view="Data list" data-title="V10 data list">
+    <div class="copy">
+      <p class="eyebrow reveal">STY-V10-BOM · data list</p>
+      <h2 class="headline reveal">Built in sections. Refined in the open.</h2>
+      <dl class="specs reveal">
+        <div><dt>Length</dt><dd>424 mm</dd></div>
+        <div><dt>Span</dt><dd>609 mm</dd></div>
+        <div><dt>Height</dt><dd>111 mm</dd></div>
+        <div><dt>Parts</dt><dd>34</dd></div>
+        <div><dt>Supports</dt><dd>0</dd></div>
+        <div><dt>Print time</dt><dd>≈ 49 h</dd></div>
+        <div><dt>Material</dt><dd>443 g PLA</dd></div>
+        <div><dt>Printers</dt><dd>UM3 · S5</dd></div>
+      </dl>
+      <p class="status reveal">Research concept · V10 is display-grade · flight hardware is a separate pass.</p>
+      <p class="cta reveal"><a href="#story" data-scroll-top>Return to sheet 01</a></p>
+    </div>
+  </section>
+
+</main>
+
+<div class="callouts" id="callouts" aria-hidden="true"></div>
+</div>
+
+
+<div id="errTrap" role="alert"></div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
