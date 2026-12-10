@@ -3,8 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ---------- palette (from the project swatch) ---------- */
 const C = {
-  black: 0x121212,
-  white: 0xf0f1f2,
+  paper: 0xf0f1f2,
+  ink: 0x121212,
   sky: 0x70a6c1,
   blue: 0x315594,
   navy: 0x2f3675,
@@ -22,7 +22,7 @@ let progress = 0;
 const canvas = document.getElementById('stage');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 } catch (e) {
   boot('ERROR · WebGL is unavailable in this browser: ' + e.message);
   throw e;
@@ -33,32 +33,31 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(C.black);
 
 const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 10, 8000);
 
 /* light from one source, cool fill from behind */
-const hemi = new THREE.HemisphereLight(C.sky, C.black, 0.55);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb9bec7, 0.85);
 scene.add(hemi);
 
 const key = new THREE.DirectionalLight(0xffffff, 2.2);
 key.position.set(-600, 900, 700);
 scene.add(key);
 
-const rim = new THREE.DirectionalLight(C.sky, 0.9);
+const rim = new THREE.DirectionalLight(C.blue, 0.7);
 rim.position.set(700, -200, -800);
 scene.add(rim);
 
 /* ---------- material by part family ---------- */
 function matFor(name) {
-  const flat = { flatShading: true, metalness: 0.12, roughness: 0.58, transparent: true };
-  if (/Prop/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x24314f, ...flat });
+  const flat = { flatShading: true, metalness: 0.08, roughness: 0.62, transparent: true };
+  if (/Prop/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x1b1f2c, ...flat });
   if (/(TE|Aileron)/.test(name)) return new THREE.MeshStandardMaterial({ color: C.sky, ...flat });
   if (/Wing/.test(name)) return new THREE.MeshStandardMaterial({ color: C.blue, ...flat });
-  if (/Arm/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x274069, ...flat });
-  if (/(Payload_Door|Turn_Button|Electronics_Tray)/.test(name))
-    return new THREE.MeshStandardMaterial({ color: 0x3d4a78, ...flat });
-  return new THREE.MeshStandardMaterial({ color: 0xd7dade, ...flat });
+  if (/Arm/.test(name)) return new THREE.MeshStandardMaterial({ color: 0x3a4b79, ...flat });
+  if (/(Payload_Door|Turn_Button|Electronics_Tray|Hatch)/.test(name))
+    return new THREE.MeshStandardMaterial({ color: 0x24345c, ...flat });
+  return new THREE.MeshStandardMaterial({ color: C.navy, ...flat });
 }
 
 /* ---------- explode choreography ---------- */
@@ -145,8 +144,8 @@ new GLTFLoader().load('./assets/steady_v10.glb', (gltf) => {
     o.getWorldPosition(home);
     const spin = /Prop/.test(nm)
       ? (/Rear_Pusher/.test(nm)
-          ? { axis: new THREE.Vector3(1, 0, 0), rate: 2.2 }
-          : { axis: new THREE.Vector3(0, 0, 1), rate: 2.2 })
+          ? { axis: new THREE.Vector3(1, 0, 0), rate: 1.5 }
+          : { axis: new THREE.Vector3(0, 0, 1), rate: 1.5 })
       : null;
     /* detach into world space so explode offsets are simple translations */
     scene.attach(o);
@@ -231,9 +230,15 @@ const lookTarget = new THREE.Vector3();
 /* ---------- scroll progress ---------- */
 const story = document.getElementById('story');
 const progressBar = document.getElementById('progressBar');
-const hudMeta = document.querySelector('.hud-meta');
-const HUD_DEFAULT = hudMeta.textContent;
-let hudText = HUD_DEFAULT;
+const hudMeta = document.getElementById('hudView');
+const tbTitle = document.getElementById('tbTitle');
+const tbSheet = document.getElementById('tbSheet');
+const tbProgress = document.getElementById('tbProgress');
+const SHEETS = Array.from(document.querySelectorAll('.panel')).map((p) => ({
+  view: p.dataset.view || '',
+  title: p.dataset.title || '',
+}));
+const HUD_DEFAULT = 'General arrangement';
 
 function readScroll() {
   if (!story) return;
@@ -318,6 +323,14 @@ function frame(now) {
 
   progress = reducedMotion ? target : progress + (target - progress) * Math.min(1, dt * 4.2);
   if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+  if (tbProgress) tbProgress.style.transform = `scaleX(${progress})`;
+  if (SHEETS.length) {
+    const idx = Math.max(0, Math.min(SHEETS.length - 1, Math.round(progress * (SHEETS.length - 1))));
+    const sheet = SHEETS[idx];
+    const sheetNo = String(idx + 1).padStart(2, '0') + ' / ' + String(SHEETS.length).padStart(2, '0');
+    if (tbSheet && tbSheet.textContent !== sheetNo) tbSheet.textContent = sheetNo;
+    if (tbTitle && tbTitle.textContent !== sheet.title && sheet.title) tbTitle.textContent = sheet.title;
+  }
 
   if (ready) {
     cameraAt(progress);
@@ -337,16 +350,18 @@ function frame(now) {
         if (d < best) { best = d; focusIdx = i; }
       }
     }
-    if (focusIdx !== -1) hudText = `part ${focusIdx + 1} / 7 · ${TOUR[focusIdx].label}`;
-    else hudText = HUD_DEFAULT;
-    if (hudMeta && hudMeta.textContent !== hudText) hudMeta.textContent = hudText;
+    if (hudMeta) {
+      const idx = Math.max(0, Math.min(SHEETS.length - 1, Math.round(progress * (SHEETS.length - 1))));
+      const label = SHEETS[idx].view || HUD_DEFAULT;
+      if (hudMeta.textContent !== label) hudMeta.textContent = label;
+    }
 
     for (const p of parts) {
       const [a, b] = p.win;
       const t = sstep(a, b, explode);
       p.node.position.copy(p.home).addScaledVector(p.dir, p.dist * t);
       if (p.spin && !reducedMotion) {
-        p.node.rotateOnAxis(p.spin.axis, p.spin.rate * dt * (1 - t));
+        p.node.rotateOnAxis(p.spin.axis, p.spin.rate * dt);
       }
       /* isolation fade */
       const inTour = focusIdx !== -1;

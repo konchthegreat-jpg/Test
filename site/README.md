@@ -25,5 +25,5 @@ binary asset loads from `file://`.
   (explode → reassemble → 7-stop component tour), part explosion offsets, prop spin,
   part isolation fades, callout labels. All copy lives in `index.html`; all motion
   constants sit at the top of `main.js`.
-- `styles.css` — palette tokens from the project swatch; word-by-word reveal;
+- `styles.css` — palette tokens from the project swatch (paper #F0F1F2, ink #121212, blueprint blues); word-by-word reveal;
   `prefers-reduced-motion` honoured.
